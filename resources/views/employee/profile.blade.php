@@ -70,7 +70,7 @@
                             <div class="profile-photo-wrapper mx-auto mb-3">
                                 <img id="profilePreview"
                                     src="{{ $user->photo ? asset('storage/' . $user->photo) : asset('vendor/adminlte/dist/img/user2-160x160.jpg') }}"
-                                    class="profile-photo" alt="Profile Photo">
+                                    class="profile-photo" alt="">
                             </div>
 
                             <label for="photo" class="btn btn-sm btn-outline-primary">
@@ -308,7 +308,7 @@
                         <div class="id-card-photo">
                             <img id="idCardPhoto"
                                 src="{{ $user->photo ? asset('storage/' . $user->photo) : asset('vendor/adminlte/dist/img/user2-160x160.jpg') }}"
-                                alt="Employee Photo">
+                                alt="">
                         </div>
 
                         {{-- NAMA EMPLOYEE --}}

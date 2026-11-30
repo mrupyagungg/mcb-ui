@@ -195,26 +195,20 @@ class KPIController extends Controller
     {
         $indikator = KPIIndicator::findOrFail($id);
 
-        // Jangan hapus indikator jika sudah digunakan
-        // dalam detail penilaian KPI.
-        if (
-            Schema::hasTable('kpi_assessment_details') &&
-            DB::table('kpi_assessment_details')
-                ->where('indicator_id', $id)
-                ->exists()
-        ) {
+        $digunakan = DB::table('kpi_assessment_details')
+            ->where('kpi_indicator_id', $id)
+            ->exists();
+
+        if ($digunakan) {
             return redirect()
-                ->route('hrd.kpi.indikator')
-                ->withErrors([
-                    'indikator' => 'Indikator sudah digunakan dalam penilaian KPI. '
-                        . 'Silakan nonaktifkan indikator, bukan menghapusnya.'
-                ]);
+                ->back()
+                ->with('error', 'Indikator tidak dapat dihapus karena sudah digunakan dalam penilaian KPI.');
         }
 
         $indikator->delete();
 
         return redirect()
-            ->route('hrd.kpi.indikator')
+            ->back()
             ->with('success', 'Indikator KPI berhasil dihapus.');
     }
 
