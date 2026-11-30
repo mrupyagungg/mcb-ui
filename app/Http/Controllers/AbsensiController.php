@@ -572,6 +572,11 @@ class AbsensiController extends Controller
      * Halaman Edit Profile Employee
      */
 
+
+    /**
+     * Halaman Profile Employee
+     */
+
     /**
      * Halaman Profile Employee
      */
@@ -591,35 +596,64 @@ class AbsensiController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
+
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
+
             'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
+        // Foto tidak dimasukkan ke proses update biasa
         unset($validated['photo']);
 
-        if ($request->hasFile('photo')) {
-            $newPhoto = $request->file('photo')->store('profile', 'public');
+        $oldPhoto = $user->photo;
+        $newPhoto = null;
 
-            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
-            }
+        // Upload foto baru
+        if ($request->hasFile('photo')) {
+
+            $newPhoto = $request->file('photo')
+                ->store('profile', 'public');
 
             $validated['photo'] = $newPhoto;
         }
 
-        $user->update($validated);
+        try {
+
+            // Update data Employee
+            $user->update($validated);
+
+            // Hapus foto lama setelah update berhasil
+            if (
+                $newPhoto &&
+                $oldPhoto &&
+                Storage::disk('public')->exists($oldPhoto)
+            ) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
+
+        } catch (\Throwable $e) {
+
+            // Hapus foto baru jika update database gagal
+            if ($newPhoto) {
+                Storage::disk('public')->delete($newPhoto);
+            }
+
+            throw $e;
+        }
 
         return redirect()
             ->route('employee.profile')
             ->with('success', 'Profile berhasil diperbarui.');
     }
+
 
 
     /**

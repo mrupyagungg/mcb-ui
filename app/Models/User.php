@@ -27,6 +27,8 @@ class User extends Authenticatable
         'start_date',
         'jenis_kelamin',
         'alamat',
+        'photo',
+        'alamat',
     ];
 
     protected $hidden = [

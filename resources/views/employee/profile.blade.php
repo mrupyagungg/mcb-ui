@@ -401,9 +401,9 @@
         .id-card-photo {
             position: absolute;
             z-index: 2;
-            left: 24.8%;
-            top: 32.5%;
-            width: 50.2%;
+            left: 24.2%;
+            top: 33.5%;
+            width: 51%;
             height: 33%;
             overflow: hidden;
             border-radius: 50%;
@@ -421,9 +421,9 @@
         .id-card-name {
             position: absolute;
             z-index: 3;
-            left: 15%;
+            left: 10%;
             top: 72%;
-            width: 70%;
+            width: 80%;
             height: 4.5%;
             background: #f8fbfd;
 
@@ -526,14 +526,14 @@
 
                 reader.onload = function(e) {
 
-                    // Preview foto profile
+                    // Preview foto Profile
                     const profilePreview = document.getElementById('profilePreview');
 
                     if (profilePreview) {
                         profilePreview.src = e.target.result;
                     }
 
-                    // Preview foto pada ID Card
+                    // Preview foto ID Card
                     const idCardPhoto = document.getElementById('idCardPhoto');
 
                     if (idCardPhoto) {
@@ -579,6 +579,7 @@
             });
 
         });
+
         // ==========================================
         // DOWNLOAD DIGITAL EMPLOYEE ID CARD
         // ==========================================
@@ -586,31 +587,47 @@
         const downloadButton = document.getElementById('downloadIdCard');
 
         if (downloadButton) {
+
             downloadButton.addEventListener('click', async function() {
 
                 const card = document.getElementById('employeeIdCard');
 
+                if (!card) {
+                    alert('ID Card tidak ditemukan.');
+                    return;
+                }
+
                 const originalText = this.innerHTML;
 
                 this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Membuat kartu...';
+
+                this.innerHTML =
+                    '<i class="fas fa-spinner fa-spin mr-1"></i> Membuat kartu...';
 
                 try {
-                    // Tunggu gambar selesai dimuat
+
+                    // Tunggu semua gambar selesai dimuat
                     const images = Array.from(card.querySelectorAll('img'));
 
                     await Promise.all(images.map(img => {
+
                         if (img.complete && img.naturalWidth > 0) {
                             return Promise.resolve();
                         }
 
                         return new Promise((resolve, reject) => {
+
                             img.onload = resolve;
-                            img.onerror = reject;
+
+                            img.onerror = () => reject(
+                                new Error('Gambar ID Card gagal dimuat.')
+                            );
+
                         });
+
                     }));
 
-                    // Konversi kartu menjadi gambar
+                    // Konversi ID Card ke Canvas
                     const canvas = await html2canvas(card, {
                         scale: 3,
                         useCORS: true,
@@ -618,24 +635,35 @@
                         logging: false
                     });
 
-                    // Proses download
+                    // Download PNG
                     const link = document.createElement('a');
 
                     link.download = 'ID-Card-{{ Str::slug($user->name) }}.png';
+
                     link.href = canvas.toDataURL('image/png');
 
                     document.body.appendChild(link);
+
                     link.click();
+
                     document.body.removeChild(link);
 
                 } catch (error) {
+
                     console.error(error);
+
                     alert('Gagal mengunduh ID Card. Silakan coba kembali.');
+
                 } finally {
+
                     this.disabled = false;
+
                     this.innerHTML = originalText;
+
                 }
+
             });
+
         }
     </script>
 @stop

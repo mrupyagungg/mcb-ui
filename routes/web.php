@@ -11,6 +11,7 @@ use App\Http\Controllers\HRDController;
 use App\Http\Controllers\KPIController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\TeamManagementController;
+use App\Http\Controllers\CoordinatorKPIController;
 
 /*
 |--------------------------------------------------------------------------
@@ -291,24 +292,75 @@ Route::middleware(['auth'])->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::prefix('kpi')->name('kpi.')->group(function () {
+        // Route::prefix('kpi')->name('kpi.')->group(function () {
 
+        //     Route::get('/dashboard', [KPIController::class, 'dashboard'])->name('dashboard');
+        //     Route::get('/penilaian', [KPIController::class, 'penilaian'])->name('penilaian');
+        //     Route::get('/rekapitulasi', [KPIController::class, 'rekapitulasi'])->name('rekapitulasi');
+        //     Route::post('/penilaian', [KPIController::class, 'storePenilaian'])
+        //         ->name('penilaian.store');
+        //     Route::post('/kpi/penilaian', [KPIController::class, 'storePenilaian'])
+        //         ->name('kpi.penilaian.store');
+        //     Route::get('/rekapitulasi', [KPIController::class, 'rekapitulasi'])
+        //         ->name('rekapitulasi');
+        //     // PENGATURAN INDIKATOR
+        //     Route::get('/indikator', [KPIController::class, 'indikator'])->name('indikator');
+        //     Route::post('/indikator', [KPIController::class, 'storeIndikator'])->name('indikator.store');
+        //     Route::put('/indikator/{id}', [KPIController::class, 'updateIndikator'])->name('indikator.update');
+        //     Route::delete('/indikator/{id}', [KPIController::class, 'destroyIndikator'])->name('indikator.destroy');
+
+        // });
+
+        // kpi hrd
+        Route::prefix('kpi')->name('kpi.')->group(function () {
             Route::get('/dashboard', [KPIController::class, 'dashboard'])->name('dashboard');
             Route::get('/penilaian', [KPIController::class, 'penilaian'])->name('penilaian');
             Route::get('/rekapitulasi', [KPIController::class, 'rekapitulasi'])->name('rekapitulasi');
+            Route::get('/indikator', [KPIController::class, 'indikator'])
+                ->name('indikator');
 
-            // PENGATURAN INDIKATOR
-            Route::get('/indikator', [KPIController::class, 'indikator'])->name('indikator');
-            Route::post('/indikator', [KPIController::class, 'storeIndikator'])->name('indikator.store');
-            Route::put('/indikator/{id}', [KPIController::class, 'updateIndikator'])->name('indikator.update');
-            Route::delete('/indikator/{id}', [KPIController::class, 'destroyIndikator'])->name('indikator.destroy');
+            Route::post('/indikator', [KPIController::class, 'storeIndikator'])
+                ->name('indikator.store');
+
+            Route::put('/indikator/{id}', [KPIController::class, 'updateIndikator'])
+                ->name('indikator.update');
+
+            Route::delete('/indikator/{id}', [KPIController::class, 'destroyIndikator'])
+                ->name('indikator.destroy');
 
         });
-
         // LAPORAN HRD
         Route::get('/laporan', [HRDController::class, 'laporan'])->name('laporan');
 
     });
+
+
+
+    Route::middleware(['auth', 'role:coordinator'])
+        ->prefix('coordinator')
+        ->name('coordinator.')
+        ->group(function () {
+
+            // Dashboard utama Coordinator
+            Route::get('/dashboard', [CoordinatorKPIController::class, 'dashboard'])
+                ->name('dashboard');
+
+            // Menu KPI
+            Route::prefix('kpi')->name('kpi.')->group(function () {
+
+                Route::get('/dashboard', [CoordinatorKPIController::class, 'dashboard'])
+                    ->name('dashboard');
+
+                Route::get('/penilaian', [CoordinatorKPIController::class, 'penilaian'])
+                    ->name('penilaian');
+
+                Route::post('/penilaian', [CoordinatorKPIController::class, 'storePenilaian'])
+                    ->name('penilaian.store');
+
+                Route::get('/rekapitulasi', [CoordinatorKPIController::class, 'rekapitulasi'])
+                    ->name('rekapitulasi');
+            });
+        });
 
 
 });

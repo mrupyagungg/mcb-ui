@@ -36,6 +36,9 @@ class AuthenticatedSessionController extends Controller
         if ($user->role == 'hrd') {
             return redirect()->route('hrd.dashboard');
         }
+        if ($user->role == 'coordinator') {
+            return redirect()->route('coordinator.dashboard');
+        }
 
         if ($user->role == 'employee') {
             return redirect()->route('employee.dashboard');

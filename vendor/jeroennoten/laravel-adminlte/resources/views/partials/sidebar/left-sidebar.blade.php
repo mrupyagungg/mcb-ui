@@ -24,7 +24,8 @@
                         $dashboardRoutes = [
                             'admin' => 'admin.dashboard',
                             'employee' => 'employee.dashboard',
-                            'direktur' => 'direktur.dashboard',
+                            'hrd' => 'hrd.dashboard',
+                            'coordinator' => 'coordinator.dashboard',
                         ];
                         $userDashboard = $dashboardRoutes[$role] ?? null;
                     @endphp
@@ -146,13 +147,13 @@
                                 </li>
 
                                 {{-- PENILAIAN KPI --}}
-                                <li class="nav-item">
+                                {{-- <li class="nav-item">
                                     <a href="{{ route('hrd.kpi.penilaian') }}"
                                         class="nav-link {{ request()->routeIs('hrd.kpi.penilaian') ? 'active' : '' }}">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>Penilaian KPI</p>
                                     </a>
-                                </li>
+                                </li> --}}
 
                                 {{-- REKAPITULASI KPI --}}
                                 <li class="nav-item">
@@ -173,6 +174,54 @@
                                 <i class="nav-icon fas fa-file-alt"></i>
                                 <p>Laporan</p>
                             </a>
+                        </li>
+                    @endif
+
+                    {{-- ========================================== --}}
+                    {{-- MENU Coordinator --}}
+                    {{-- ========================================== --}}
+
+                    @if ($role === 'coordinator')
+                        {{-- DASHBOARD --}}
+                        <li class="nav-item">
+                            <a href="{{ route('coordinator.dashboard') }}"
+                                class="nav-link {{ request()->routeIs('coordinator.dashboard') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-tachometer-alt"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+                        {{-- KPI KARYAWAN --}}
+                        <li class="nav-item {{ request()->routeIs('coordinator.kpi.*') ? 'menu-open' : '' }}">
+                            <a href="#"
+                                class="nav-link {{ request()->routeIs('coordinator.kpi.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-chart-line"></i>
+                                <p>
+                                    KPI Karyawan
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+
+                                {{-- PENILAIAN KPI --}}
+                                <li class="nav-item">
+                                    <a href="{{ route('coordinator.kpi.penilaian') }}"
+                                        class="nav-link {{ request()->routeIs('coordinator.kpi.penilaian') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Penilaian KPI</p>
+                                    </a>
+                                </li>
+
+                                {{-- REKAPITULASI KPI --}}
+                                <li class="nav-item">
+                                    <a href="{{ route('coordinator.kpi.rekapitulasi') }}"
+                                        class="nav-link {{ request()->routeIs('coordinator.kpi.rekapitulasi') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Rekapitulasi KPI</p>
+                                    </a>
+                                </li>
+
+                            </ul>
                         </li>
                     @endif
 
