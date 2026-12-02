@@ -126,59 +126,53 @@ Route::middleware(['auth'])->group(function () {
             // DASHBOARD
             Route::get('/dashboard', [AbsensiController::class, 'dashboard'])
                 ->name('employee.dashboard');
-
             // ABSENSI
             Route::get('/attendance', [AbsensiController::class, 'index'])
                 ->name('employee.attendance');
-
             // RIWAYAT ABSENSI
             Route::get('/riwayat', [AbsensiController::class, 'riwayat'])
                 ->name('employee.history');
-
             // PROFILE
             Route::get('/profile', [AbsensiController::class, 'profile'])
                 ->name('employee.profile');
-
             Route::put('/profile/update', [AbsensiController::class, 'updateProfile'])
                 ->name('employee.profile.update');
-
             Route::put('/profile/password', [AbsensiController::class, 'updatePassword'])
                 ->name('employee.profile.password');
+            // SUPPORTING DOCUMENTS
+            Route::get('/supporting-documents', [AbsensiController::class, 'supportingDocuments'])
+                ->name('employee.supportingdocuments');
+            Route::post('/supporting-documents/generate', [AbsensiController::class, 'generateSupportingDocuments'])
+                ->name('employee.supportingdocuments.generate');
+            Route::post('/supporting-documents/store', [AbsensiController::class, 'storeSupportingDocuments'])
+                ->name('employee.supportingdocuments.store');
 
             // TUGAS EMPLOYEE
             Route::prefix('tugas')->name('employee.tasks.')->group(function () {
-
                 // Daftar tugas
                 Route::get('/', [EmployeeTaskController::class, 'index'])
                     ->name('index');
-
                 // Tambah tugas mandiri
                 Route::get('/tambah-mandiri', [EmployeeTaskController::class, 'createSelf'])
                     ->name('create-self');
-
                 Route::post('/tambah-mandiri', [EmployeeTaskController::class, 'storeSelf'])
                     ->name('store-self');
-
                 // Detail tugas
                 Route::get('/{id}', [EmployeeTaskController::class, 'show'])
                     ->whereNumber('id')
                     ->name('show');
-
                 // Mulai tugas
                 Route::post('/{id}/start', [EmployeeTaskController::class, 'start'])
                     ->whereNumber('id')
                     ->name('start');
-
                 // Kirim hasil tugas
                 Route::post('/{id}/submit', [EmployeeTaskController::class, 'submit'])
                     ->whereNumber('id')
                     ->name('submit');
-
                 // Edit tugas mandiri
                 Route::get('/{id}/edit', [EmployeeTaskController::class, 'edit'])
                     ->whereNumber('id')
                     ->name('edit');
-
                 // Update tugas mandiri
                 Route::put('/{id}/update', [EmployeeTaskController::class, 'update'])
                     ->whereNumber('id')

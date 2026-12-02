@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Absensi;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
@@ -569,15 +570,6 @@ class AbsensiController extends Controller
     }
 
     /**
-     * Halaman Edit Profile Employee
-     */
-
-
-    /**
-     * Halaman Profile Employee
-     */
-
-    /**
      * Halaman Profile Employee
      */
     public function profile()
@@ -680,6 +672,53 @@ class AbsensiController extends Controller
         return redirect()
             ->route('employee.profile')
             ->with('success', 'Password berhasil diperbarui.');
+    }
+
+    public function supportingDocuments()
+    {
+        return view('employee.supporting-documents');
+    }
+    public function generateSupportingDocuments(Request $request)
+    {
+        $request->validate([
+            'coordinator_name' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'request_date' => 'required|date',
+            'leave_type' => 'required|string|max:100',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'total_days' => 'nullable|numeric|min:0',
+            'return_date' => 'nullable|date',
+            'leave_balance' => 'nullable|numeric|min:0',
+            'reason' => 'required|string',
+            'handover_tasks' => 'nullable|string',
+        ]);
+
+        $user = Auth::user();
+
+        $data = [
+            'employee_name' => $user->name,
+            'employee_id' => $user->id_number ?? $user->employee_id,
+            'position' => $user->position ?? '-',
+            'vendor' => $user->vendor ?? '-',
+            'region' => $user->region ?? '-',
+            'coordinator_name' => $request->coordinator_name,
+            'phone' => $request->phone ?? $user->phone,
+            'request_date' => $request->request_date,
+            'leave_type' => $request->leave_type,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'total_days' => $request->total_days,
+            'return_date' => $request->return_date,
+            'leave_balance' => $request->leave_balance,
+            'reason' => $request->reason,
+            'handover_tasks' => $request->handover_tasks,
+        ];
+
+        $pdf = Pdf::loadView('employee.pdf-supporting-documents', compact('data'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Form_Pengajuan_Cuti.pdf');
     }
 
 }

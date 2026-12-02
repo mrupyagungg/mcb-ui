@@ -129,9 +129,9 @@
                         <tr>
                             <td class="text-center">{{ $loop->iteration }}</td>
                             <td>
-                                <strong>{{ $task->title }}</strong>
+                                <strong>{{ data_get($task, 'title', '-') }}</strong>
                                 <div class="small text-muted">
-                                    {{ \Illuminate\Support\Str::limit($task->description ?? '-', 70) }}
+                                    {{ \Illuminate\Support\Str::limit((string) data_get($task, 'description', '-'), 70) }}
                                 </div>
                             </td>
                             <td class="text-center">

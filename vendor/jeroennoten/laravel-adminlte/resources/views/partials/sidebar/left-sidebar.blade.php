@@ -74,6 +74,14 @@
                                 <p>Edit Profile</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('employee.supportingdocuments') }}"
+                                class="nav-link {{ request()->routeIs('employee.supportingdocuments') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-user-edit"></i>
+                                <p>Supporting Documents</p>
+                            </a>
+                        </li>
                     @endif
 
                     {{-- ========================================== --}}
