@@ -212,7 +212,6 @@ class KPIController extends Controller
             ->with('success', 'Indikator KPI berhasil dihapus.');
     }
 
-
     /**
      * SIMPAN PENILAIAN KPI
      */

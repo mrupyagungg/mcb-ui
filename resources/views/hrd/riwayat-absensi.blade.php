@@ -175,10 +175,16 @@
                                 {{-- FOTO MASUK --}}
                                 <td class="text-center">
                                     @if ($absensi->foto_masuk)
-                                        <img src="{{ asset('storage/' . $absensi->foto_masuk) }}" alt="Foto Masuk"
-                                            class="img-thumbnail foto-absensi" data-toggle="modal"
+                                        <img src="{{ route('foto.absensi', [
+                                            'folder' => 'masuk',
+                                            'filename' => basename($absensi->foto_masuk),
+                                        ]) }}"
+                                            alt="Foto Masuk" class="img-thumbnail foto-absensi" data-toggle="modal"
                                             data-target="#modalFotoAbsensi"
-                                            data-foto="{{ asset('storage/' . $absensi->foto_masuk) }}"
+                                            data-foto="{{ route('foto.absensi', [
+                                                'folder' => 'masuk',
+                                                'filename' => basename($absensi->foto_masuk),
+                                            ]) }}"
                                             data-judul="Foto Absensi Masuk - {{ $absensi->name }}">
                                     @else
                                         <span class="text-muted">-</span>
@@ -190,10 +196,16 @@
                                 {{-- FOTO KELUAR --}}
                                 <td class="text-center">
                                     @if ($absensi->foto_keluar)
-                                        <img src="{{ asset('storage/' . $absensi->foto_keluar) }}" alt="Foto Keluar"
-                                            class="img-thumbnail foto-absensi" data-toggle="modal"
+                                        <img src="{{ route('foto.absensi', [
+                                            'folder' => 'keluar',
+                                            'filename' => basename($absensi->foto_keluar),
+                                        ]) }}"
+                                            alt="Foto Keluar" class="img-thumbnail foto-absensi" data-toggle="modal"
                                             data-target="#modalFotoAbsensi"
-                                            data-foto="{{ asset('storage/' . $absensi->foto_keluar) }}"
+                                            data-foto="{{ route('foto.absensi', [
+                                                'folder' => 'keluar',
+                                                'filename' => basename($absensi->foto_keluar),
+                                            ]) }}"
                                             data-judul="Foto Absensi Keluar - {{ $absensi->name }}">
                                     @else
                                         <span class="text-muted">-</span>

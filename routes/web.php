@@ -12,6 +12,8 @@ use App\Http\Controllers\KPIController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\TeamManagementController;
 use App\Http\Controllers\CoordinatorKPIController;
+use App\Http\Controllers\EmployeeTaskController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -116,25 +118,24 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/opmc/generate-excel', [AdminController::class, 'generateExcel'])->name('opmc.generate-excel');
     });
 
-
     // EMPLOYEE
-    Route::middleware(['auth', 'role:employee'])
+    Route::middleware(['role:employee'])
         ->prefix('employee')
         ->group(function () {
 
-            // Dashboard
+            // DASHBOARD
             Route::get('/dashboard', [AbsensiController::class, 'dashboard'])
                 ->name('employee.dashboard');
 
-            // Attendance
+            // ABSENSI
             Route::get('/attendance', [AbsensiController::class, 'index'])
                 ->name('employee.attendance');
 
-            // Riwayat
+            // RIWAYAT ABSENSI
             Route::get('/riwayat', [AbsensiController::class, 'riwayat'])
                 ->name('employee.history');
 
-            // Profile
+            // PROFILE
             Route::get('/profile', [AbsensiController::class, 'profile'])
                 ->name('employee.profile');
 
@@ -144,7 +145,47 @@ Route::middleware(['auth'])->group(function () {
             Route::put('/profile/password', [AbsensiController::class, 'updatePassword'])
                 ->name('employee.profile.password');
 
+            // TUGAS EMPLOYEE
+            Route::prefix('tugas')->name('employee.tasks.')->group(function () {
+
+                // Daftar tugas
+                Route::get('/', [EmployeeTaskController::class, 'index'])
+                    ->name('index');
+
+                // Tambah tugas mandiri
+                Route::get('/tambah-mandiri', [EmployeeTaskController::class, 'createSelf'])
+                    ->name('create-self');
+
+                Route::post('/tambah-mandiri', [EmployeeTaskController::class, 'storeSelf'])
+                    ->name('store-self');
+
+                // Detail tugas
+                Route::get('/{id}', [EmployeeTaskController::class, 'show'])
+                    ->whereNumber('id')
+                    ->name('show');
+
+                // Mulai tugas
+                Route::post('/{id}/start', [EmployeeTaskController::class, 'start'])
+                    ->whereNumber('id')
+                    ->name('start');
+
+                // Kirim hasil tugas
+                Route::post('/{id}/submit', [EmployeeTaskController::class, 'submit'])
+                    ->whereNumber('id')
+                    ->name('submit');
+
+                // Edit tugas mandiri
+                Route::get('/{id}/edit', [EmployeeTaskController::class, 'edit'])
+                    ->whereNumber('id')
+                    ->name('edit');
+
+                // Update tugas mandiri
+                Route::put('/{id}/update', [EmployeeTaskController::class, 'update'])
+                    ->whereNumber('id')
+                    ->name('update');
+            });
         });
+
 
     // ABSENSI
     Route::middleware('auth')->group(function () {
@@ -156,7 +197,6 @@ Route::middleware(['auth'])->group(function () {
             ->name('absensi.keluar');
 
     });
-
 
 
     // ======================================================
@@ -335,32 +375,93 @@ Route::middleware(['auth'])->group(function () {
     });
 
 
-
     Route::middleware(['auth', 'role:coordinator'])
         ->prefix('coordinator')
         ->name('coordinator.')
         ->group(function () {
 
-            // Dashboard utama Coordinator
+            // ==========================================
+            // DASHBOARD UTAMA COORDINATOR
+            // ==========================================
             Route::get('/dashboard', [CoordinatorKPIController::class, 'dashboard'])
                 ->name('dashboard');
 
-            // Menu KPI
+
+            // ==========================================
+            // MENU KPI
+            // ==========================================
             Route::prefix('kpi')->name('kpi.')->group(function () {
 
+                // Dashboard KPI
                 Route::get('/dashboard', [CoordinatorKPIController::class, 'dashboard'])
                     ->name('dashboard');
 
+                // Halaman penilaian KPI
                 Route::get('/penilaian', [CoordinatorKPIController::class, 'penilaian'])
                     ->name('penilaian');
 
+                // Simpan penilaian KPI
                 Route::post('/penilaian', [CoordinatorKPIController::class, 'storePenilaian'])
                     ->name('penilaian.store');
 
+                // Rekapitulasi KPI
                 Route::get('/rekapitulasi', [CoordinatorKPIController::class, 'rekapitulasi'])
                     ->name('rekapitulasi');
             });
+
+
+            // ==========================================
+            // MENU TUGAS ANGGOTA
+            // ==========================================
+            Route::prefix('tasks')->name('tasks.')->group(function () {
+
+                // Dashboard tugas anggota
+                Route::get('/dashboard', [CoordinatorKPIController::class, 'tugasDashboard'])
+                    ->name('dashboard');
+
+                // Daftar tugas anggota
+                Route::get('/', [CoordinatorKPIController::class, 'tugasIndex'])
+                    ->name('index');
+
+                // Simpan tugas baru
+                Route::post('/', [CoordinatorKPIController::class, 'tugasStore'])
+                    ->name('store');
+
+                // Detail tugas
+                Route::get('/{id}', [CoordinatorKPIController::class, 'tugasShow'])
+                    ->whereNumber('id')
+                    ->name('show');
+
+                // Setujui tugas
+                Route::post('/{id}/setujui', [CoordinatorKPIController::class, 'tugasApprove'])
+                    ->whereNumber('id')
+                    ->name('approve');
+
+                // Minta revisi tugas
+                Route::post('/{id}/revisi', [CoordinatorKPIController::class, 'tugasRevision'])
+                    ->whereNumber('id')
+                    ->name('revision');
+            });
+
         });
+
+    Route::get('/foto-absensi/{folder}/{filename}', function ($folder, $filename) {
+        abort_unless(in_array($folder, ['masuk', 'keluar']), 404);
+
+        abort_unless(
+            preg_match('/^[a-zA-Z0-9_.-]+$/', $filename),
+            404
+        );
+
+        $path = storage_path("app/public/absensi/{$folder}/{$filename}");
+
+        abort_unless(File::exists($path), 404);
+
+        return Response::file($path, [
+            'Content-Type' => File::mimeType($path),
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    })->name('foto.absensi');
 
 
 });

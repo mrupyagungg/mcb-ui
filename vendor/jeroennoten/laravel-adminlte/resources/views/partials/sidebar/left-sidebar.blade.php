@@ -31,7 +31,7 @@
                     @endphp
 
                     {{-- ========================================== --}}
-                    {{-- MENU employee --}}
+                    {{-- MENU EMPLOYEE --}}
                     {{-- ========================================== --}}
                     @if ($role === 'employee')
                         <li class="nav-item">
@@ -50,13 +50,23 @@
                             </a>
                         </li>
 
+                        {{-- TUGAS --}}
+                        <li class="nav-item">
+                            <a href="{{ route('employee.tasks.index') }}"
+                                class="nav-link {{ request()->routeIs('employee.tasks') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-clipboard-list"></i>
+                                <p>Task </p>
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a href="{{ route('employee.history') }}"
                                 class="nav-link {{ request()->routeIs('employee.history') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-history"></i>
-                                <p>Riwayat</p>
+                                <p>History</p>
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a href="{{ route('employee.profile') }}"
                                 class="nav-link {{ request()->routeIs('employee.profile') ? 'active' : '' }}">
@@ -178,9 +188,8 @@
                     @endif
 
                     {{-- ========================================== --}}
-                    {{-- MENU Coordinator --}}
+                    {{-- MENU COORDINATOR --}}
                     {{-- ========================================== --}}
-
                     @if ($role === 'coordinator')
                         {{-- DASHBOARD --}}
                         <li class="nav-item">
@@ -190,6 +199,7 @@
                                 <p>Dashboard</p>
                             </a>
                         </li>
+
                         {{-- KPI KARYAWAN --}}
                         <li class="nav-item {{ request()->routeIs('coordinator.kpi.*') ? 'menu-open' : '' }}">
                             <a href="#"
@@ -223,8 +233,41 @@
 
                             </ul>
                         </li>
-                    @endif
 
+                        {{-- TUGAS ANGGOTA --}}
+                        <li class="nav-item {{ request()->routeIs('coordinator.tasks.*') ? 'menu-open' : '' }}">
+                            <a href="#"
+                                class="nav-link {{ request()->routeIs('coordinator.tasks.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-tasks"></i>
+                                <p>
+                                    Tugas Anggota
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+
+                                {{-- DASHBOARD TUGAS --}}
+                                <li class="nav-item">
+                                    <a href="{{ route('coordinator.tasks.dashboard') }}"
+                                        class="nav-link {{ request()->routeIs('coordinator.tasks.dashboard') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Dashboard Tugas</p>
+                                    </a>
+                                </li>
+
+                                {{-- DAFTAR TUGAS --}}
+                                <li class="nav-item">
+                                    <a href="{{ route('coordinator.tasks.index') }}"
+                                        class="nav-link {{ request()->routeIs('coordinator.tasks.index', 'coordinator.tasks.show') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Pemeriksaan Tugas</p>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
+                    @endif
 
                     {{-- ========================================== --}}
                     {{-- MENU ADMIN --}}
@@ -366,7 +409,6 @@
                             </form>
                         </div>
                     @endif
-
 
                     {{-- ========================================== --}}
                     {{-- MENU DIREKTUR --}}

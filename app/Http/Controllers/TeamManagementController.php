@@ -205,44 +205,106 @@ class TeamManagementController extends Controller
      * Menambahkan karyawan ke tim.
      * Karyawan boleh memiliki beberapa tim aktif.
      */
+
+    /**
+     * Menambahkan satu atau beberapa karyawan ke tim.
+     * Karyawan boleh memiliki beberapa tim aktif dan beberapa Coordinator.
+     */
     public function addMember(Request $request, Team $team)
     {
         abort_unless($team->is_active, 404);
 
-        $validated = $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
-            'region' => ['nullable', 'string', 'max:100'],
-            'tanggal_mulai' => ['required', 'date'],
-        ]);
+        // Mendukung format lama (satu ID) dan format baru (banyak ID)
+        $userIds = $request->input('user_id');
 
-        // Periksa apakah sudah menjadi anggota aktif di tim yang sama
-        $alreadyMember = TeamMember::where('team_id', $team->id)
-            ->where('user_id', $validated['user_id'])
-            ->where('status', 'aktif')
-            ->exists();
-
-        if ($alreadyMember) {
-            return back()
-                ->withErrors([
-                    'user_id' => 'Karyawan sudah menjadi anggota aktif tim ini.',
-                ])
-                ->withInput();
+        if (!is_array($userIds)) {
+            $userIds = [$userIds];
         }
 
-        TeamMember::create([
-            'team_id' => $team->id,
-            'user_id' => $validated['user_id'],
-            'region' => $validated['region'] ?? null,
-            'assigned_by' => Auth::id(),
-            'tanggal_mulai' => $validated['tanggal_mulai'],
-            'tanggal_selesai' => null,
-            'status' => 'aktif',
+        $request->merge([
+            'user_id' => $userIds,
         ]);
+
+        // Validasi
+        $validated = $request->validate([
+            'user_id' => ['required', 'array', 'min:1'],
+            'user_id.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:users,id',
+            ],
+            'region' => ['nullable', 'string', 'max:100'],
+            'tanggal_mulai' => ['required', 'date'],
+        ], [
+            'user_id.required' => 'Pilih minimal satu karyawan.',
+            'user_id.array' => 'Format pilihan karyawan tidak valid.',
+            'user_id.min' => 'Pilih minimal satu karyawan.',
+            'user_id.*.exists' => 'Ada karyawan yang tidak ditemukan.',
+            'user_id.*.distinct' => 'Ada karyawan yang dipilih lebih dari satu kali.',
+            'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
+        ]);
+
+        $berhasil = 0;
+        $dilewati = [];
+
+        DB::transaction(function () use ($team, $validated, &$berhasil, &$dilewati) {
+
+            // Periksa anggota yang sudah aktif di tim ini
+            $anggotaAktif = TeamMember::where('team_id', $team->id)
+                ->whereIn('user_id', $validated['user_id'])
+                ->where('status', 'aktif')
+                ->pluck('user_id')
+                ->toArray();
+
+            foreach ($validated['user_id'] as $userId) {
+
+                // Lewati jika sudah menjadi anggota aktif di tim yang sama
+                if (in_array($userId, $anggotaAktif)) {
+                    $dilewati[] = $userId;
+                    continue;
+                }
+
+                // Simpan satu anggota dalam satu record
+                TeamMember::create([
+                    'team_id' => $team->id,
+                    'user_id' => $userId,
+                    'region' => $validated['region'] ?? null,
+                    'assigned_by' => Auth::id(),
+                    'tanggal_mulai' => $validated['tanggal_mulai'],
+                    'tanggal_selesai' => null,
+                    'status' => 'aktif',
+                ]);
+
+                $berhasil++;
+            }
+        });
+
+        // Ambil nama karyawan yang dilewati
+        $namaDilewati = [];
+
+        if (!empty($dilewati)) {
+            $namaDilewati = User::whereIn('id', $dilewati)
+                ->pluck('name')
+                ->toArray();
+        }
+
+        $pesan = $berhasil . ' karyawan berhasil ditambahkan ke tim.';
+
+        if (!empty($namaDilewati)) {
+            $pesan .= ' Karyawan berikut dilewati karena sudah menjadi anggota aktif: '
+                . implode(', ', $namaDilewati) . '.';
+        }
+
+        if ($berhasil === 0 && !empty($dilewati)) {
+            return back()->with('warning', $pesan);
+        }
 
         return redirect()
             ->route('hrd.team-management.index')
-            ->with('success', 'Anggota berhasil ditambahkan ke tim.');
+            ->with('success', $pesan);
     }
+
 
     /**
      * Memindahkan satu keanggotaan ke tim lain.

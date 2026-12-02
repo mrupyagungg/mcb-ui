@@ -364,26 +364,63 @@
                         </div>
 
                         {{-- MODAL TAMBAH ANGGOTA --}}
-                        <div class="modal fade" id="modalTambahAnggota{{ $team->id }}" tabindex="-1">
-                            <div class="modal-dialog modal-lg">
+
+                        {{-- MODAL TAMBAH ANGGOTA --}}
+                        <div class="modal fade" id="modalTambahAnggota{{ $team->id }}" tabindex="-1"
+                            role="dialog" aria-labelledby="modalTambahAnggotaLabel{{ $team->id }}"
+                            aria-hidden="true">
+
+                            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
                                 <form action="{{ route('hrd.team-management.members.store', $team->id) }}" method="POST"
-                                    class="modal-content">
+                                    class="modal-content border-0 shadow">
+
                                     @csrf
-                                    <div class="modal-header">
-                                        <h5 class="modal-title font-weight-bold">
-                                            <i class="fas fa-user-plus text-primary mr-1"></i>
-                                            Atur Anggota Tim - {{ $team->nama }}
-                                        </h5>
-                                        <button type="button" class="close" data-dismiss="modal">
-                                            <span>&times;</span>
+
+                                    {{-- HEADER --}}
+                                    <div class="modal-header bg-primary">
+                                        <div>
+                                            <h5 class="modal-title font-weight-bold text-white"
+                                                id="modalTambahAnggotaLabel{{ $team->id }}">
+                                                <i class="fas fa-user-plus mr-2"></i> Tambah Anggota Tim
+                                            </h5>
+                                            <small class="text-white">
+                                                Kelola anggota untuk tim {{ $team->nama }}
+                                            </small>
+                                        </div>
+
+                                        <button type="button" class="close text-white" data-dismiss="modal"
+                                            aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
-                                    <div class="modal-body">
+
+                                    {{-- BODY --}}
+                                    <div class="modal-body p-4">
+
                                         @if ($team->is_active)
+                                            <div class="alert alert-light border mb-4">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-info-circle text-primary fa-lg mr-3"></i>
+                                                    <div>
+                                                        <strong class="d-block">Penambahan Anggota Tim</strong>
+                                                        <small class="text-muted">
+                                                            Cari karyawan berdasarkan nama, Employee ID, atau posisi.
+                                                            Kamu dapat memilih lebih dari satu karyawan.
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {{-- PILIH KARYAWAN --}}
                                             <div class="form-group">
-                                                <label>Pilih Karyawan</label>
-                                                <select name="user_id" class="form-control" required>
-                                                    <option value="">Pilih Karyawan</option>
+                                                <label class="font-weight-bold">
+                                                    Pilih Karyawan
+                                                    <span class="text-danger">*</span>
+                                                </label>
+
+                                                <select name="user_id[]" class="form-control select2-anggota"
+                                                    multiple="multiple" required style="width: 100%;">
+
                                                     @foreach ($users as $user)
                                                         <option value="{{ $user->id }}">
                                                             {{ $user->employee_id ?? 'Tanpa ID' }}
@@ -391,31 +428,63 @@
                                                             — {{ $user->position ?? '-' }}
                                                         </option>
                                                     @endforeach
+
                                                 </select>
+
+                                                <small class="form-text text-muted mt-2">
+                                                    <i class="fas fa-search mr-1"></i>
+                                                    Ketik nama atau ID karyawan pada kolom pencarian.
+                                                    Klik beberapa hasil untuk memilih lebih dari satu karyawan.
+                                                </small>
                                             </div>
+
+                                            <div class="dropdown-divider my-4"></div>
+
+                                            {{-- TANGGAL MULAI --}}
                                             <div class="form-group mb-0">
-                                                <label>Tanggal Mulai</label>
+                                                <label class="font-weight-bold">
+                                                    <i class="far fa-calendar-alt text-primary mr-1"></i>
+                                                    Tanggal Mulai Bergabung
+                                                    <span class="text-danger">*</span>
+                                                </label>
+
                                                 <input type="date" name="tanggal_mulai" class="form-control"
                                                     value="{{ now()->toDateString() }}" required>
+
+                                                <small class="form-text text-muted">
+                                                    Tanggal mulai berlaku untuk seluruh karyawan yang dipilih.
+                                                </small>
                                             </div>
                                         @else
-                                            <div class="alert alert-warning mb-0">
-                                                Tim ini sedang nonaktif. Aktifkan kembali tim sebelum menambahkan anggota.
+                                            <div class="text-center py-4">
+                                                <i class="fas fa-exclamation-circle text-warning fa-3x mb-3"></i>
+                                                <h5 class="font-weight-bold">Tim Sedang Nonaktif</h5>
+                                                <p class="text-muted mb-0">
+                                                    Aktifkan kembali tim ini sebelum menambahkan anggota.
+                                                </p>
                                             </div>
                                         @endif
+
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-dismiss="modal">Tutup</button>
+
+                                    {{-- FOOTER --}}
+                                    <div class="modal-footer bg-light">
+                                        <button type="button" class="btn btn-default" data-dismiss="modal">
+                                            <i class="fas fa-times mr-1"></i> Batal
+                                        </button>
+
                                         @if ($team->is_active)
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-save mr-1"></i> Tambahkan Anggota
+                                            <button type="submit" class="btn btn-primary px-4">
+                                                <i class="fas fa-user-plus mr-1"></i>
+                                                Tambahkan Anggota
                                             </button>
                                         @endif
                                     </div>
+
                                 </form>
                             </div>
                         </div>
+
 
                         {{-- MODAL EDIT TIM --}}
                         <div class="modal fade" id="editTim{{ $team->id }}" tabindex="-1">

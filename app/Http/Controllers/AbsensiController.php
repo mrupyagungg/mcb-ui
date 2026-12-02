@@ -654,8 +654,6 @@ class AbsensiController extends Controller
             ->with('success', 'Profile berhasil diperbarui.');
     }
 
-
-
     /**
      * Update Password Employee
      */
